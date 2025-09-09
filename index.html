@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room: Formalización de Emprendimientos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 
+                    0 0 4px #fff,
+                    0 0 11px #fff,
+                    0 0 19px #fff,
+                    0 0 40px #0fa,
+                    0 0 80px #0fa,
+                    0 0 90px #0fa,
+                    0 0 100px #0fa,
+                    0 0 150px #0fa;
+            }
+            20%, 24%, 55% {        
+                text-shadow: none;
+            }
+        }
+        
+        .terminal-text {
+            font-family: 'Courier New', monospace;
+            background-color: #111;
+            color: #0f0;
+            border-radius: 5px;
+            padding: 1rem;
+            height: 300px;
+            overflow-y: auto;
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #0f0;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #0f0 }
+        }
+        
+        .puzzle-item {
+            transition: all 0.3s ease;
+        }
+        
+        .puzzle-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        
+        .glow-text {
+            animation: flicker 3s infinite alternate;
+        }
+        
+        input[type="radio"]:focus + label {
+            outline: 2px solid #3b82f6;
+            border-radius: 4px;
+        }
+        
+        button:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #374151;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #10B981;
+            transition: width 0.5s ease;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .puzzle-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4B5563;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dot.active {
+            background: #10B981;
+            transform: scale(1.2);
+        }
+        
+        .nav-dot.completed {
+            background: #3B82F6;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4 glow-text">ESCAPE ROOM: FORMALIZACIÓN DE EMPRENDIMIENTOS</h1>
+            <p class="text-xl text-gray-300">Responde correctamente las preguntas para completar el proceso de formalización</p>
+        </header>
+        
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="lg:w-1/2 bg-gray-800 rounded-lg p-6 shadow-xl">
+                <div class="relative h-96 bg-black rounded-lg overflow-hidden mb-4 border-2 border-green-500">
+                    <div class="terminal-text" id="terminal">
+                        <p class="typewriter">Iniciando sistema de formalización...</p>
+                        <p class="typewriter" style="animation-delay: 3.5s">Bienvenido al proceso de formalización de emprendimientos.</p>
+                        <p class="typewriter" style="animation-delay: 7s">Tu misión es completar 8 requisitos legales para tu negocio.</p>
+                        <p class="typewriter" style="animation-delay: 10.5s">Cada respuesta correcta te acercará a la habilitación final.</p>
+                        <p class="typewriter" style="animation-delay: 14s">¡Comencemos con el proceso!</p>
+                    </div>
+                    
+                    <div class="absolute bottom-0 left-0 right-0 bg-gray-900 p-3 border-t-2 border-green-500">
+                        <h3 class="text-green-400 mb-2">Documentos obtenidos:</h3>
+                        <div class="flex gap-2" id="inventory">
+                            <div class="bg-gray-700 px-3 py-1 rounded-full text-sm flex items-center gap-1">
+                                <i class="fas fa-file-alt text-yellow-400"></i>
+                                <span>DNI: A</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-center">
+                    <div class="flex-1 mr-4">
+                        <span class="text-gray-400">Tiempo restante:</span>
+                        <span id="timer" class="text-2xl font-mono ml-2">25:00</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between text-sm text-gray-400 mb-1">
+                            <span>Progreso</span>
+                            <span id="progress-text">1/8</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-fill" style="width: 12.5%"></div>
+                        </div>
+                    </div>
+                    <button id="hint-btn" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg flex items-center gap-2">
+                        <i class="fas fa-lightbulb"></i> Ayuda
+                    </button>
+                </div>
+            </div>
+            
+            <div class="lg:w-1/2">
+                <div class="puzzle-nav" id="puzzleNav"></div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item fade-in" id="puzzle1">
+                    <h2 class="text-2xl font-bold mb-4 text-green-400 flex items-center gap-2">
+                        <i class="fas fa-city"></i> Requisito 1: Habilitación Municipal
+                    </h2>
+                    <p class="mb-4">¿Cuál de los siguientes NO es un requisito general para la habilitación municipal según el documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1a" class="mr-2" value="A">
+                            <label for="option1a">Documento de identidad del titular</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1b" class="mr-2" value="B">
+                            <label for="option1b">Constancia de CUIT/CUIL</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1c" class="mr-2" value="C">
+                            <label for="option1c">Certificado de antecedentes penales</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle1" id="option1d" class="mr-2" value="D">
+                            <label for="option1d">Plano del local aprobado</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(1)">Enviar Respuesta</button>
+                    <p id="feedback1" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle2">
+                    <h2 class="text-2xl font-bold mb-4 text-blue-400 flex items-center gap-2">
+                        <i class="fas fa-utensils"></i> Requisito 2: Rubro Gastronómico
+                    </h2>
+                    <p class="mb-4">Para un emprendimiento gastronómico, ¿qué requisito específico se menciona en el documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2a" class="mr-2" value="A">
+                            <label for="option2a">Control de zonificación comercial</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2b" class="mr-2" value="B">
+                            <label for="option2b">Habiltación bromatológica</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2c" class="mr-2" value="C">
+                            <label for="option2c">Estudio de impacto ambiental</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle2" id="option2d" class="mr-2" value="D">
+                            <label for="option2d">Control de niveles de ruido</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(2)">Enviar Respuesta</button>
+                    <p id="feedback2" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle3">
+                    <h2 class="text-2xl font-bold mb-4 text-purple-400 flex items-center gap-2">
+                        <i class="fas fa-industry"></i> Requisito 3: Rubro Industrial
+                    </h2>
+                    <p class="mb-4">¿Qué requisito específico se solicita para emprendimientos industriales según el documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3a" class="mr-2" value="A">
+                            <label for="option3a">Normas de higiene en manipulación de alimentos</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3b" class="mr-2" value="B">
+                            <label for="option3b">Control de zonificación para área habilitada</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3c" class="mr-2" value="C">
+                            <label for="option3c">Estudios de impacto ambiental</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle3" id="option3d" class="mr-2" value="D">
+                            <label for="option3d">Certificado de libre deuda municipal</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(3)">Enviar Respuesta</button>
+                    <p id="feedback3" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle4">
+                    <h2 class="text-2xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
+                        <i class="fas fa-file-invoice-dollar"></i> Requisito 4: Alta en AFIP
+                    </h2>
+                    <p class="mb-4">¿Qué es la Clave Fiscal según la descripción del documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4a" class="mr-2" value="A">
+                            <label for="option4a">Un número que identifica al contribuyente frente al Estado</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4b" class="mr-2" value="B">
+                            <label for="option4b">Una contraseña personal para operar en sistemas digitales de AFIP</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4c" class="mr-2" value="C">
+                            <label for="option4c">Un certificado de seguridad para facturación electrónica</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle4" id="option4d" class="mr-2" value="D">
+                            <label for="option4d">Un comprobante de inscripción en impuestos</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-yellow-600 hover:bg-yellow-700 px-4 py-2 rounded-lg text-gray-900" onclick="checkPuzzle(4)">Enviar Respuesta</button>
+                    <p id="feedback4" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle5">
+                    <h2 class="text-2xl font-bold mb-4 text-red-400 flex items-center gap-2">
+                        <i class="fas fa-id-card"></i> Requisito 5: CUIT/CUIL
+                    </h2>
+                    <p class="mb-4">¿Qué significan las siglas CUIT según el documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5a" class="mr-2" value="A">
+                            <label for="option5a">Código Único de Identificación Tributaria</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5b" class="mr-2" value="B">
+                            <label for="option5b">Clave Única de Identificación Tributaria</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5c" class="mr-2" value="C">
+                            <label for="option5c">Certificado Único de Inscripción Tributaria</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle5" id="option5d" class="mr-2" value="D">
+                            <label for="option5d">Código Unificado de Impuestos y Tasas</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(5)">Enviar Respuesta</button>
+                    <p id="feedback5" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle6">
+                    <h2 class="text-2xl font-bold mb-4 text-indigo-400 flex items-center gap-2">
+                        <i class="fas fa-building"></i> Requisito 6: Instituciones Involucradas
+                    </h2>
+                    <p class="mb-4">¿Qué institución verifica las condiciones de seguridad contra incendios según el documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6a" class="mr-2" value="A">
+                            <label for="option6a">Municipalidades</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6b" class="mr-2" value="B">
+                            <label for="option6b">Bomberos</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6c" class="mr-2" value="C">
+                            <label for="option6c">AFIP</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle6" id="option6d" class="mr-2" value="D">
+                            <label for="option6d">Ministerio de Salud</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(6)">Enviar Respuesta</button>
+                    <p id="feedback6" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle7">
+                    <h2 class="text-2xl font-bold mb-4 text-pink-400 flex items-center gap-2">
+                        <i class="fas fa-handshake"></i> Requisito 7: Economía Social
+                    </h2>
+                    <p class="mb-4">¿Qué organismo interviene en el caso de cooperativas o mutuales a nivel nacional según el documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7a" class="mr-2" value="A">
+                            <label for="option7a">Ministerio de Acción Cooperativa</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7b" class="mr-2" value="B">
+                            <label for="option7b">Secretaría de Industria</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7c" class="mr-2" value="C">
+                            <label for="option7c">INAES</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle7" id="option7d" class="mr-2" value="D">
+                            <label for="option7d">Secretaría de Medio Ambiente</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-pink-600 hover:bg-pink-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(7)">Enviar Respuesta</button>
+                    <p id="feedback7" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 mb-6 puzzle-item hidden" id="puzzle8">
+                    <h2 class="text-2xl font-bold mb-4 text-teal-400 flex items-center gap-2">
+                        <i class="fas fa-balance-scale"></i> Requisito 8: Marco Legal
+                    </h2>
+                    <p class="mb-4">¿Qué ley regula las sociedades comerciales en Argentina según la bibliografía del documento?</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8a" class="mr-2" value="A">
+                            <label for="option8a">Ley de Sociedades Comerciales N.º 19.550</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8b" class="mr-2" value="B">
+                            <label for="option8b">Código Civil y Comercial de la Nación</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8c" class="mr-2" value="C">
+                            <label for="option8c">Ley de Emprendedores N.º 27.349</label>
+                        </div>
+                        <div class="flex items-center">
+                            <input type="radio" name="puzzle8" id="option8d" class="mr-2" value="D">
+                            <label for="option8d">Ley de Contrato de Trabajo N.º 20.744</label>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-4 bg-teal-600 hover:bg-teal-700 px-4 py-2 rounded-lg" onclick="checkPuzzle(8)">Enviar Respuesta</button>
+                    <p id="feedback8" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 puzzle-item hidden" id="finalPuzzle">
+                    <h2 class="text-2xl font-bold mb-4 text-red-400 flex items-center gap-2">
+                        <i class="fas fa-lock"></i> Trámite Final
+                    </h2>
+                    <p class="mb-4">Ingresa el código de 8 partes que has obtenido al completar los requisitos:</p>
+                    
+                    <div class="grid grid-cols-4 gap-2 mb-4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code1">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code2">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code3">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code4">
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 mb-4">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code5">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code6">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code7">
+                        <input type="text" maxlength="1" class="bg-gray-700 border border-gray-600 rounded-lg p-3 text-center text-xl font-mono" id="code8">
+                    </div>
+                    
+                    <button class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg" onclick="checkFinalCode()">Validar Código</button>
+                    <p id="finalFeedback" class="mt-2 hidden"></p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-lg p-6 text-center hidden" id="winScreen">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h2 class="text-3xl font-bold mb-4 text-green-400">¡Felicidades!</h2>
+                    <p class="mb-6">Has completado exitosamente el proceso de formalización de tu emprendimiento.</p>
+                    <div class="mb-6 p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-xl font-bold mb-2">Tu puntuación:</h3>
+                        <div class="text-4xl font-bold text-green-400" id="finalScore">0/8</div>
+                        <p class="text-sm mt-2 text-gray-400">Basado en tus respuestas correctas y tiempo restante</p>
+                    </div>
+                    <p class="text-xl mb-6">Tiempo restante: <span id="finalTime" class="font-bold"></span></p>
+                    <button class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg text-lg" onclick="resetGame()">Intentar de nuevo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden" id="hintModal">
+        <div class="bg-gray-800 rounded-lg p-6 max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4 text-yellow-400 flex items-center gap-2">
+                <i class="fas fa-lightbulb"></i> Ayuda
+            </h3>
+            <p id="hintText" class="mb-4">Revisa la sección de requisitos generales para la habilitación municipal.</p>
+            <button class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg w-full" onclick="document.getElementById('hintModal').classList.add('hidden')">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            currentPuzzle: 1,
+            totalPuzzles: 8,
+            codes: ['C', 'B', 'C', 'B', 'B', 'B', 'C', 'A'], // Correct answers for each puzzle
+            obtainedCodes: ['A'], // Starting with first code
+            timeLeft: 25 * 60, // 25 minutes in seconds
+            timerInterval: null,
+            completedPuzzles: 0,
+            score: 0,
+            correctAnswers: 0
+        };
+
+        // Hints for each puzzle
+        const hints = [
+            "Revisa la sección de requisitos generales para la habilitación municipal.",
+            "Consulta la sección de requisitos por rubro, específicamente para gastronomía.",
+            "Revisa los requisitos específicos para el rubro industrial.",
+            "Consulta la sección sobre trámites iniciales en AFIP.",
+            "Busca la definición de CUIT en la sección de trámites iniciales.",
+            "Revisa la sección de instituciones involucradas y sus funciones.",
+            "Consulta la sección de instituciones involucradas, específicamente sobre cooperativas.",
+            "Revisa la bibliografía mencionada al final del documento."
+        ];
+
+        // Start the timer when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            startTimer();
+            createNavigationDots();
+            updateProgress();
+            
+            // Initialize terminal messages
+            setTimeout(() => {
+                document.getElementById('terminal').innerHTML += `
+                    <p>> Sistema de formalización inicializado. Primer requisito cargado.</p>
+                    <p>> Objetivo: Completar ${gameState.totalPuzzles} requisitos para formalizar tu emprendimiento.</p>
+                `;
+            }, 17000);
+        });
+
+        // Create navigation dots
+        function createNavigationDots() {
+            const navContainer = document.getElementById('puzzleNav');
+            for (let i = 1; i <= gameState.totalPuzzles; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'nav-dot';
+                dot.id = `navDot${i}`;
+                if (i === 1) dot.classList.add('active');
+                dot.addEventListener('click', () => navigateToPuzzle(i));
+                navContainer.appendChild(dot);
+            }
+        }
+
+        // Navigate to specific puzzle
+        function navigateToPuzzle(puzzleNum) {
+            if (puzzleNum > gameState.completedPuzzles + 1) return;
+            
+            document.querySelectorAll('.puzzle-item').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`puzzle${puzzleNum}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-dot').forEach(dot => dot.classList.remove('active'));
+            document.getElementById(`navDot${puzzleNum}`).classList.add('active');
+            
+            gameState.currentPuzzle = puzzleNum;
+        }
+
+        // Update progress bar and text
+        function updateProgress() {
+            const progressPercent = (gameState.completedPuzzles / gameState.totalPuzzles) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `${gameState.completedPuzzles}/${gameState.totalPuzzles}`;
+        }
+
+        // Timer function
+        function startTimer() {
+            gameState.timerInterval = setInterval(function() {
+                gameState.timeLeft--;
+                const minutes = Math.floor(gameState.timeLeft / 60);
+                const seconds = gameState.timeLeft % 60;
+                
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    alert('¡Tiempo agotado! Tu trámite ha expirado. Vuelve a intentarlo.');
+                    resetGame();
+                }
+            }, 1000);
+        }
+
+        // Check puzzle answer
+        function checkPuzzle(puzzleNum) {
+            const selectedOption = document.querySelector(`input[name="puzzle${puzzleNum}"]:checked`);
+            const feedbackElement = document.getElementById(`feedback${puzzleNum}`);
+            
+            if (!selectedOption) {
+                feedbackElement.textContent = "Por favor selecciona una opción";
+                feedbackElement.classList.remove('hidden');
+                feedbackElement.className = "mt-2 text-red-400";
+                return;
+            }
+            
+            const isCorrect = selectedOption.value === gameState.codes[puzzleNum - 1];
+            
+            if (isCorrect) {
+                feedbackElement.textContent = "¡Correcto! Requisito completado.";
+                feedbackElement.className = "mt-2 text-green-400";
+                
+                // Add code to inventory if not already there
+                if (!gameState.obtainedCodes.includes(gameState.codes[puzzleNum - 1])) {
+                    gameState.obtainedCodes.push(gameState.codes[puzzleNum - 1]);
+                    updateInventory();
+                }
+                
+                gameState.completedPuzzles++;
+                gameState.correctAnswers++;
+                updateProgress();
+                
+                // Update terminal
+                document.getElementById('terminal').innerHTML += `<p>> Requisito ${puzzleNum} completado. Documento: ${gameState.codes[puzzleNum - 1]}</p>`;
+                
+                // Move to next puzzle or final challenge
+                setTimeout(() => {
+                    if (puzzleNum < gameState.totalPuzzles) {
+                        navigateToPuzzle(puzzleNum + 1);
+                    } else {
+                        document.getElementById('puzzle8').classList.add('hidden');
+                        document.getElementById('finalPuzzle').classList.remove('hidden');
+                        document.getElementById('puzzleNav').classList.add('hidden');
+                        document.getElementById('terminal').innerHTML += `<p>> Todos los requisitos completados. Ingresa el código final para formalizar tu emprendimiento.</p>`;
+                    }
+                }, 1500);
+            } else {
+                feedbackElement.textContent = "Respuesta incorrecta. Revisa el documento de procedimientos.";
+                feedbackElement.className = "mt-2 text-red-400";
+                
+                // Penalty: lose 1 minute
+                gameState.timeLeft = Math.max(0, gameState.timeLeft - 60);
+                
+                // Update terminal
+                document.getElementById('terminal').innerHTML += `<p>> Error en requisito ${puzzleNum}. -1 minuto penalizado.</p>`;
+            }
+            
+            feedbackElement.classList.remove('hidden');
+            
+            // Mark navigation dot as completed
+            document.getElementById(`navDot${puzzleNum}`).classList.add('completed');
+        }
+
+        // Update inventory display
+        function updateInventory() {
+            const inventory = document.getElementById('inventory');
+            inventory.innerHTML = '';
+            
+            gameState.obtainedCodes.forEach((code, index) => {
+                const codeElement = document.createElement('div');
+                codeElement.className = 'bg-gray-700 px-3 py-1 rounded-full text-sm flex items-center gap-1';
+                
+                let docName = "Doc";
+                if (index === 0) docName = "DNI";
+                else if (index === 1) docName = "HAB";
+                else if (index === 2) docName = "BRO";
+                else if (index === 3) docName = "CLF";
+                else if (index === 4) docName = "CUIT";
+                else if (index === 5) docName = "BOM";
+                else if (index === 6) docName = "INA";
+                else if (index === 7) docName = "LEY";
+                
+                codeElement.innerHTML = `<i class="fas fa-file-alt text-yellow-400"></i><span>${docName}: ${code}</span>`;
+                inventory.appendChild(codeElement);
+            });
+        }
+
+        // Check final code
+        function checkFinalCode() {
+            let finalCode = '';
+            for (let i = 1; i <= 8; i++) {
+                finalCode += document.getElementById(`code${i}`).value.toUpperCase();
+            }
+            
+            const correctCode = gameState.codes.join('');
+            
+            if (finalCode === correctCode) {
+                clearInterval(gameState.timerInterval);
+                
+                // Calculate score based on correct answers and time left
+                gameState.score = gameState.correctAnswers;
+                
+                document.getElementById('finalPuzzle').classList.add('hidden');
+                document.getElementById('winScreen').classList.remove('hidden');
+                document.getElementById('finalScore').textContent = `${gameState.score}/8`;
+                document.getElementById('finalTime').textContent = document.getElementById('timer').textContent;
+                
+                document.getElementById('terminal').innerHTML += `<p>> ¡Código validado! Formalización completada exitosamente.</p>`;
+            } else {
+                document.getElementById('finalFeedback').textContent = "Código incorrecto. Verifica los documentos obtenidos.";
+                document.getElementById('finalFeedback').className = "mt-2 text-red-400";
+                document.getElementById('finalFeedback').classList.remove('hidden');
+                
+                // Penalty: lose 2 minutes
+                gameState.timeLeft = Math.max(0, gameState.timeLeft - 120);
+                
+                document.getElementById('terminal').innerHTML += `<p>> Error en código final. -2 minutos penalizados.</p>`;
+            }
+        }
+
+        // Reset game
+        function resetGame() {
+            clearInterval(gameState.timerInterval);
+            
+            // Reset game state
+            gameState.currentPuzzle = 1;
+            gameState.obtainedCodes = ['A'];
+            gameState.timeLeft = 25 * 60;
+            gameState.completedPuzzles = 0;
+            gameState.score = 0;
+            gameState.correctAnswers = 0;
+            
+            // Reset UI
+            document.querySelectorAll('.puzzle-item').forEach(el => el.classList.add('hidden'));
+            document.getElementById('puzzle1').classList.remove('hidden');
+            document.getElementById('winScreen').classList.add('hidden');
+            document.getElementById('finalPuzzle').classList.add('hidden');
+            document.getElementById('puzzleNav').classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+                dot.classList.remove('active', 'completed');
+                if (i === 0) dot.classList.add('active');
+            });
+            
+            document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
+            document.querySelectorAll('.feedback').forEach(el => el.classList.add('hidden'));
+            
+            updateInventory();
+            updateProgress();
+            startTimer();
+            
+            // Reset terminal
+            document.getElementById('terminal').innerHTML = `
+                <p class="typewriter">Reiniciando sistema de formalización...</p>
+                <p class="typewriter" style="animation-delay: 3.5s">Bienvenido al proceso de formalización de emprendimientos.</p>
+                <p class="typewriter" style="animation-delay: 7s">Tu misión es completar 8 requisitos legales para tu negocio.</p>
+                <p class="typewriter" style="animation-delay: 10.5s">Cada respuesta correcta te acercará a la habilitación final.</p>
+                <p class="typewriter" style="animation-delay: 14s">¡Comencemos con el proceso!</p>
+            `;
+        }
+
+        // Hint button functionality
+        document.getElementById('hint-btn').addEventListener('click', function() {
+            document.getElementById('hintModal').classList.remove('hidden');
+            document.getElementById('hintText').textContent = hints[gameState.currentPuzzle - 1];
+        });
+    </script>
+</body>
+</html>
